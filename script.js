@@ -1,6 +1,6 @@
-// Theme: follows the system until the visitor chooses.
+// Theme: dark, like the portrait, until the visitor chooses light.
 const root = document.documentElement;
-const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+const isDark = () => root.dataset.theme !== "light";
 document.getElementById("themeToggle")?.addEventListener("click", () => {
   root.dataset.theme = isDark() ? "light" : "dark";
   try { localStorage.setItem("theme", root.dataset.theme); } catch { /* private window */ }

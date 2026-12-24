@@ -1,22 +1,17 @@
 /* Layout: a quiet reading page; the projects carry the colour. Three large features, then a filterable grid. */
+/* Colours sampled from the portrait: navy, royal blue, sky blue and the pink stage light. */
 :root {
-  --bg: #f3f6f7; --surface: #ffffff; --tint: #e7edef; --ink: #10222b; --muted: #4c626c; --line: #cbd6da;
-  --accent: #0b6b70; --accent-soft: #d8ebeb; --on-accent: #ffffff; --stop: #a3341f; --stop-soft: #f8e4de;
+  --bg: #0a0f2c; --surface: #131b47; --tint: #0e1538; --ink: #f1eff8; --muted: #b3b9dc; --line: #2b3670;
+  --accent: #8fb4f8; --accent-soft: #1b2c66; --on-accent: #0a0f2c; --second: #f0a9d2; --stop: #f7a8cb; --stop-soft: #432050;
   --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --radius: 10px;
-  color-scheme: light;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d181e; --surface: #14232b; --tint: #111e25; --ink: #e6eef0; --muted: #9fb3bb; --line: #2a3d47;
-    --accent: #6fcac5; --accent-soft: #17363a; --on-accent: #08201f; --stop: #f0a08c; --stop-soft: #3a211c; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0d181e; --surface: #14232b; --tint: #111e25; --ink: #e6eef0; --muted: #9fb3bb; --line: #2a3d47;
-  --accent: #6fcac5; --accent-soft: #17363a; --on-accent: #08201f; --stop: #f0a08c; --stop-soft: #3a211c; color-scheme: dark;
+:root[data-theme="light"] {
+  --bg: #f5f4fb; --surface: #ffffff; --tint: #e9e9f6; --ink: #14183a; --muted: #4f567d; --line: #cdcfe6;
+  --accent: #0e4395; --accent-soft: #dce6f9; --on-accent: #ffffff; --second: #a52d77; --stop: #9a2263; --stop-soft: #f8dfec; color-scheme: light;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -62,10 +57,10 @@ body { position: relative; overflow-x: clip; }
 .with-stage .stage { flex: none; width: 260px; height: 210px; cursor: grab; touch-action: pan-y; }
 
 /* ---------- hero ---------- */
-.hero { padding: 104px 0 56px; overflow-x: clip; }
+.hero { padding: 88px 0 56px; overflow-x: clip; }
 .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; }
 .hero h1 { font-size: clamp(2.7rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.02; letter-spacing: -.025em; }
-.role { font: 600 clamp(1.4rem, 2.6vw, 1.9rem) var(--display); color: var(--accent); margin: 12px 0 18px; }
+.role { font: 600 clamp(1.4rem, 2.6vw, 1.9rem) var(--display); color: var(--second); margin: 12px 0 18px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; transition: border-color .15s, background-color .15s; }
 .btn:hover { border-color: var(--accent); }
@@ -73,8 +68,8 @@ body { position: relative; overflow-x: clip; }
 .btn-primary:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
 .portrait { position: relative; justify-self: center; width: min(100%, 340px); }
 .portrait img { position: relative; width: 100%; border-radius: var(--radius); }
-.portrait .stage { position: absolute; inset: -20% -40%; }
-.now { margin-top: 104px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 24px 32px; border-top: 1px solid var(--line); padding-top: 24px; }
+.portrait .stage { position: absolute; inset: -16% -44% -46%; }
+.now { margin-top: 176px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 24px 32px; border-top: 1px solid var(--line); padding-top: 24px; }
 .now dt { color: var(--muted); }
 .now dd { min-width: 0; line-height: 1.5; margin-top: 4px; }
 
@@ -87,7 +82,7 @@ body { position: relative; overflow-x: clip; }
 .feature { display: grid; grid-template-columns: 1fr 1.35fr; gap: 56px; align-items: center; padding: 64px 0; border-bottom: 1px solid var(--line); }
 .feature > * { min-width: 0; }
 .feature h3 { font-size: clamp(1.8rem, 3.4vw, 2.3rem); font-weight: 700; }
-.feature-sub { font-size: 1.15rem; color: var(--accent); font-weight: 500; margin: 6px 0 16px; }
+.feature-sub { font-size: 1.15rem; color: var(--second); font-weight: 500; margin: 6px 0 16px; }
 .facts { margin: 18px 0; padding-left: 1.1rem; display: grid; gap: 10px; }
 .facts li::marker { color: var(--accent); }
 .stack { color: var(--muted); font-size: .94rem; }
@@ -294,7 +289,7 @@ mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
   .hero { padding: 56px 0 48px; }
   .edu { grid-template-columns: 1fr; }
   .portrait { width: min(62%, 300px); margin: 56px 0 24px; }
-  .now { margin-top: 72px; }
+  .now { margin-top: 120px; }
 }
 @media (max-width: 900px) {
   .icon-btn.nav-toggle { display: grid; }
