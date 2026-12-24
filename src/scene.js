@@ -68,6 +68,15 @@ function start() {
     add(g, new CapsuleGeometry(.09, .36, 6, 16), navy, [0, -.68, .47]);
     return g;
   }
+  function steelFrame() {
+    const g = new Group(), flange = (l) => new RoundedBoxGeometry(l, .05, .3, 2, .02), web = (l) => new RoundedBoxGeometry(l, .28, .05, 2, .02);
+    const beam = (l, m, at, turn = [0, 0, 0]) => { const b = new Group(); add(b, flange(l), m, [0, .15, 0]); add(b, flange(l), m, [0, -.15, 0]); add(b, web(l), m); b.position.set(...at); b.rotation.set(...turn); g.add(b); };
+    const W = 1.15, D = .8, up = [0, 0, Math.PI / 2];
+    for (const x of [-W, W]) for (const z of [-D, D]) { beam(3.1, steel, [x, 0, z], up); add(g, new RoundedBoxGeometry(.62, .08, .62, 2, .03), navy, [x, -1.58, z]); }
+    for (const [y, m] of [[1.4, blue], [.05, sky]]) { for (const z of [-D, D]) beam(2 * W, m, [0, y, z]); for (const x of [-W, W]) beam(2 * D, m, [x, y, 0], [0, Math.PI / 2, 0]); }
+    beam(2 * D, pink, [0, 1.4, 0], [0, Math.PI / 2, 0]);
+    return g;
+  }
   function pages() {
     const g = new Group(), sheet = new RoundedBoxGeometry(2, 2.6, .07, 3, .035), line = new CapsuleGeometry(.05, 1, 4, 10), paper = mat("#f4f8f8", { roughness: .6, clearcoat: .1 });
     [0, 1, 2].forEach((i) => {
@@ -207,7 +216,7 @@ function start() {
   }
 
   // ---------- one small scene per stage ----------
-  const build = { hero: [hero, 14.6, 0, 0], network: [network, 8.4, .2, -.5], conv: [convolution, 8.2, .5, .6], saddle: [saddle, 8.6, .55, .7], coins: [coins, 8.2, .42, -.5], lock: [padlock, 7, .16, -.5], heart: [heart, 7, .1, .35], pages: [pages, 7.4, .12, -.5] };
+  const build = { hero: [hero, 14.6, 0, 0], network: [network, 8.4, .2, -.5], conv: [convolution, 8.2, .5, .6], saddle: [saddle, 8.6, .55, .7], coins: [coins, 8.2, .42, -.5], lock: [padlock, 7, .16, -.5], steel: [steelFrame, 7.6, .3, -.55], heart: [heart, 7, .1, .35], pages: [pages, 7.4, .12, -.5] };
   const views = stages.map((el) => {
     const [make, distance, tilt, turn] = build[el.dataset.scene];
     const scene = new Scene(), camera = new PerspectiveCamera(32, 1, .1, 50), object = make(), pivot = new Group();

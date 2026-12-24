@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1d17472e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -149,6 +149,26 @@
       </figure>
     </article>
 
+    <article class="feature">
+      <div class="feature-text">
+        <div class="stage" data-scene="steel" aria-hidden="true"></div>
+        <h3>Production planning</h3>
+        <p class="feature-sub">AI-assisted planning for steel fabrication</p>
+        <p>A full-stack platform that turns a client's request into a production plan with materials, labour hours, price and schedule. Engineers review the plan and managers approve it.</p>
+        <ul class="facts">
+          <li>An LLM extracts the request details, and a rules engine calculates prices and schedules</li>
+          <li>Five approval steps with separate views for clients, estimators, managers and engineers</li>
+          <li>68 tests, including 27 that compare the engine with a fixed answer key</li>
+        </ul>
+        <p class="stack">Next.js, FastAPI, SQLAlchemy, Gemini, Groq, Ollama</p>
+        <a class="link" href="https://github.com/eyadXE/ai-production-planning-system" target="_blank" rel="noopener">View production planning on GitHub</a>
+      </div>
+      <figure class="feature-media pair">
+        <img src="assets/projects/planning.webp" width="1400" height="667" alt="Manager dashboard with active projects, projects by stage and fabrication load">
+        <img class="inset" src="assets/projects/planning-catalog.webp" width="700" height="604" alt="Product catalogue where clients choose items for a request">
+      </figure>
+    </article>
+
     <div class="more-head">
       <h3 id="more">More projects</h3>
       <div class="filters" role="group" aria-label="Filter projects by area">
@@ -173,9 +193,9 @@
         <img src="assets/projects/support-agent.webp" width="800" height="450" alt="Support chat paused on a refund that needs human approval">
         <div><h4>E-commerce support agent</h4><p>Answers questions about orders and store policies. Refunds need human approval.</p><p class="stack">LangGraph, RAG, n8n</p></div>
       </a>
-      <a class="card project" data-area="product agents" href="https://github.com/eyadXE/ai-production-planning-system" target="_blank" rel="noopener">
-        <img src="assets/projects/planning.webp" width="800" height="450" alt="Production planning dashboard with projects by stage">
-        <div><h4>Production planning</h4><p>Turns client requests into priced production plans for a steel fabrication company.</p><p class="stack">Next.js, FastAPI, SQLAlchemy</p></div>
+      <a class="card project" data-area="vision agents" href="https://github.com/eyadXE/Robotic-Head-tutor" target="_blank" rel="noopener">
+        <img src="assets/projects/robot.webp" width="800" height="450" alt="The robotic head next to its laptop">
+        <div><h4>Robotic tutor</h4><p>A robotic head that recognises students and answers their questions. Best Special Project award at MSA University.</p><p class="stack">YOLOv8, face recognition, Mistral</p></div>
       </a>
       <a class="card project" data-area="vision" href="posts/what-accuracy-doesnt-tell-you.html">
         <img class="whole" src="assets/projects/accuracy.webp" width="800" height="324" alt="Predictions scattered inside a probability triangle">
@@ -319,7 +339,7 @@
 </main>
 
 <footer class="footer"><div class="container"><p>© 2026 Eyad Magdy Kamal</p><p><a href="https://github.com/eyadXE/eyadXE.github.io" target="_blank" rel="noopener">Site source</a> · Heart model: HuBMAP Human Reference Atlas, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, simplified</p></div></footer>
-<script src="script.js"></script>
-<script src="scene.js" defer></script>
+<script src="script.js?v=1357122a"></script>
+<script src="scene.js?v=4de0ac3f" defer></script>
 </body>
 </html>
