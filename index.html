@@ -28,10 +28,11 @@
   <div class="nav-inner">
     <a href="#top" class="logo">Eyad Magdy</a>
     <ul class="nav-links" id="navLinks">
+      <li><a href="#inside" data-section="inside">Inside a network</a></li>
       <li><a href="#projects" data-section="projects">Projects</a></li>
       <li><a href="#research" data-section="research">Research</a></li>
       <li><a href="#experience" data-section="experience">Experience</a></li>
-      <li><a href="#skills" data-section="skills">Skills</a></li>
+      <li><a href="#about" data-section="about">About</a></li>
       <li><a href="blog.html">Blog</a></li>
       <li><a href="#contact" data-section="contact">Contact</a></li>
     </ul>
@@ -52,11 +53,18 @@
       <p class="lead">LLM agents with rules the model can't talk its way past, retrieval that is tested before it is trusted, and computer vision that runs on an ordinary laptop.</p>
       <div class="actions">
         <a class="btn btn-primary" href="#projects">See the projects</a>
+        <a class="btn" href="#inside">Open a neural network</a>
         <a class="btn" href="mailto:eyadmagdywork@gmail.com">Email me</a>
         <a class="btn" href="https://github.com/eyadXE" target="_blank" rel="noopener">GitHub</a>
         <a class="btn" href="https://www.linkedin.com/in/eyad-magdy/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </div>
+    <figure class="portrait">
+      <img src="assets/eyad.webp" width="400" height="500" alt="Eyad Magdy smiling, in a NASA Space Apps T-shirt and participant badge">
+      <figcaption>At NASA Space Apps, Cairo, 2024</figcaption>
+    </figure>
+  </div>
+  <div class="container">
     <dl class="now">
       <div><dt>Now</dt><dd>AI Engineering Resident at <strong>Finaira</strong>, building AI for fintech</dd></div>
       <div><dt>Research</dt><dd>Open-source contributor at <strong>Cohere Labs</strong>, on AI safety and interpretability</dd></div>
@@ -66,6 +74,40 @@
     </dl>
   </div>
 </header>
+
+<section class="section tint" id="inside">
+  <div class="container">
+    <h2>I love finding out why a model said that</h2>
+    <p class="section-lead">Interpretability is what I love about AI, so here is a small neural network you can open up. It has 16 hidden neurons, it runs in your browser, and it reads 96.9% of 450 digits it had never seen.</p>
+    <div class="lab" id="lab">
+      <div class="lab-draw">
+        <h3>Draw a digit</h3>
+        <canvas id="labPad" width="280" height="280" role="img" aria-label="Drawing area. Use the example buttons below if you can't draw."></canvas>
+        <div class="lab-examples" id="labExamples" role="group" aria-label="Example digits"></div>
+        <button type="button" class="btn" id="labClear">Clear</button>
+      </div>
+      <div class="lab-net">
+        <p class="lab-answer" id="labAnswer" aria-live="polite">Loading the network…</p>
+        <svg id="labNet" role="group" aria-label="The network: your drawing, 16 hidden neurons, and ten answers"></svg>
+        <p class="lab-key"><span><i class="pos"></i>argues for</span><span><i class="neg"></i>argues against</span><span>Thicker lines carry more weight</span></p>
+      </div>
+      <div class="lab-detail">
+        <h3 id="labNeuron">Neuron</h3>
+        <svg id="labWeights" class="map" viewBox="0 0 160 160" role="img" aria-label="Weights of the selected neuron"></svg>
+        <p class="map-note">The pattern it looks for. Pick any neuron to see its weights.</p>
+        <p id="labVotes"></p>
+        <p id="labEffect"></p>
+        <div class="lab-actions">
+          <button type="button" class="btn btn-primary" id="labSwitch" aria-pressed="false">Switch it off</button>
+          <button type="button" class="btn" id="labRestore" hidden>Restore all</button>
+        </div>
+        <h3 class="second">What the answer relied on</h3>
+        <svg id="labReliance" class="map" viewBox="0 0 160 160" role="img" aria-label="Parts of the drawing that argued for and against the answer"></svg>
+      </div>
+    </div>
+    <p class="lab-foot">Try drawing a letter or a face. The network still answers with a digit, often confidently, because it has no way to say “I don't know”. I wrote more about that in <a href="posts/what-accuracy-doesnt-tell-you.html">What accuracy doesn't tell you</a>.</p>
+  </div>
+</section>
 
 <section class="section" id="projects">
   <div class="container">
@@ -250,6 +292,18 @@
   </div>
 </section>
 
+<section class="section" id="about">
+  <div class="container">
+    <h2>A few facts about me</h2>
+    <ul class="about">
+      <li><h3>I open models up</h3><p>I love interpretability: working out which parts of a model led to an answer. I contribute to open research on it, and on AI safety, at Cohere Labs.</p></li>
+      <li><h3>I did a NASA hackathon</h3><p>In 48 hours at Space Apps Cairo, my team turned climate data into a <a href="https://github.com/eyadXE/Nasa-Space-APP-Hackthon" target="_blank" rel="noopener">story people can explore</a>. The photo at the top is from that weekend.</p></li>
+      <li><h3>I helped a robot head teach</h3><p>My <a href="https://github.com/eyadXE/Robotic-Head-tutor" target="_blank" rel="noopener">robotic tutor</a> recognises students and talks with them. It won Best Special Project at my university.</p></li>
+      <li><h3>I volunteer</h3><p>In Ramadan 2025 I handed out meals with the LeBeladna charity at MSA.</p></li>
+    </ul>
+  </div>
+</section>
+
 <section class="section tint" id="skills">
   <div class="container">
     <h2>Skills and education</h2>
@@ -296,5 +350,6 @@
 
 <footer class="footer"><div class="container"><p>© 2026 Eyad Magdy Kamal</p><p><a href="https://github.com/eyadXE/eyadXE.github.io" target="_blank" rel="noopener">Site source</a></p></div></footer>
 <script src="script.js"></script>
+<script src="lab.js"></script>
 </body>
 </html>
