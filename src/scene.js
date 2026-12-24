@@ -1,8 +1,8 @@
 // 3D objects behind the page content. One WebGL canvas draws every .stage element that is on screen.
 // Build: npx rolldown src/scene.js --file scene.js --format iife --minify   (needs three@0.186)
 import {
-  ACESFilmicToneMapping, BufferAttribute, BufferGeometry, Color, CapsuleGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Group,
-  InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshPhysicalMaterial, PerspectiveCamera, PMREMGenerator, Quaternion, Scene, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, BufferAttribute, BufferGeometry, Color, CapsuleGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group,
+  InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshPhysicalMaterial, PerspectiveCamera, PMREMGenerator, Quaternion, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -35,7 +35,7 @@ function start() {
   const mat = (color, o = {}) => new MeshPhysicalMaterial({ color, roughness: .32, metalness: 0, clearcoat: .7, clearcoatRoughness: .25, ...o });
 // Colours from the portrait
   const blue = mat("#2f74d8"), navy = mat("#1c2f9c"), pale = mat("#e3dcf0"), pink = mat("#ee86c0"), sky = mat("#8fb0f5");
-  const steel = mat("#c9d4d8", { metalness: .9, roughness: .22 }), gold = mat("#eda74e", { metalness: .55, roughness: .3 });
+  const steel = mat("#c9d4d8", { metalness: .9, roughness: .22 });
   const add = (parent, geometry, material, [x = 0, y = 0, z = 0] = [], [rx = 0, ry = 0, rz = 0] = []) => {
     const m = new Mesh(geometry, material);
     m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
@@ -49,17 +49,74 @@ function start() {
     for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) for (let z = 0; z < 3; z++) add(g, box, pick[[x, y, z]] ?? blue, [x - 1, y - 1, z - 1]);
     return g;
   }
-  function coins() {
-    const g = new Group(), disc = new CylinderGeometry(.62, .62, .17, 48), rim = new TorusGeometry(.6, .05, 10, 48), face = new TorusGeometry(.36, .035, 8, 40);
-    [[-1.4, 3], [0, 6], [1.4, 9]].forEach(([x, n]) => {
-      for (let i = 0; i < n; i++) {
-        const c = new Group();
-        add(c, disc, gold); add(c, rim, gold, [0, .06, 0], [Math.PI / 2]); add(c, rim, gold, [0, -.06, 0], [Math.PI / 2]);
-        if (i === n - 1) add(c, face, pink, [0, .09, 0], [Math.PI / 2]);
-        c.position.set(x + Math.sin(i * 2.3) * .035, i * .235 - 1, Math.cos(i * 1.7) * .035);
-        g.add(c);
+  // ---------- the Finexa agent, modelled on the project's logo ----------
+  function agent() {
+    const g = new Group(), head = new Group(); g.add(head);
+    const white = mat("#e9edf8", { roughness: .22 }), black = mat("#070b1c", { roughness: .12, clearcoat: 1 }), shade = mat("#1d3f96", { roughness: .28 });
+    const green = mat("#4fae1c", { envMapIntensity: .7 }), eye = mat("#5ed60a", { emissive: "#6cf20c", emissiveIntensity: .75, envMapIntensity: .2, clearcoat: 0 });
+    // A helmet panel: part of a sphere, reshaped so the skull is long and the jaw narrows to a chin.
+    const form = (geometry) => {
+      const p = geometry.attributes.position, v = new Vector3();
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        const low = Math.max(0, -v.y), front = Math.max(0, v.z);
+        v.x *= .96 - .3 * low * low; v.z = v.z * 1.14 + front * low * .26; v.y *= v.y > 0 ? 1.02 : 1.2;
+        p.setXYZ(i, v.x, v.y, v.z);
       }
-    });
+      geometry.computeVertexNormals();
+      return geometry;
+    };
+    // Angles in turns of pi: 0 at the front, positive towards the visible ear.
+    const panel = (r, a0, a1, t0, t1, m) => {
+      const outer = form(new SphereGeometry(r, 48, 28, Math.PI * (.5 + a0), Math.PI * (a1 - a0), Math.PI * t0, Math.PI * (t1 - t0)));
+      return add(head, outer, m);
+    };
+    const both = (m) => { m.side = DoubleSide; return m; };
+    both(white); both(shade);
+    add(head, form(new SphereGeometry(1, 48, 32)), black);
+    panel(1.1, -.47, .47, 0, .47, white);         // brow and dome
+    panel(1.06, .4, 1.6, 0, .74, shade);          // back of the skull
+    panel(1.09, -.38, .38, .62, .95, white);     // face plate and chin
+    panel(1.05, .34, .62, .6, .84, shade); panel(1.05, -.62, -.34, .6, .84, shade); // cheeks
+
+    const ridge = new CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => { const t = (i / 24 - .5) * Math.PI * .96; return new Vector3(Math.sin(t) * 1.075, .1 + .05 * Math.cos(t), Math.cos(t) * (Math.cos(t) > 0 ? 1.25 : 1.2)); }));
+    add(head, new TubeGeometry(ridge, 60, .055, 10), white);
+
+    // Eyes: slanted lights on the visor
+    const shape = new Shape(); shape.moveTo(-.2, -.075); shape.lineTo(.1, -.045); shape.lineTo(.22, .1); shape.lineTo(-.1, .035); shape.closePath();
+    const lid = new ExtrudeGeometry(shape, { depth: .05, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }), eyes = [];
+    for (const s of [-1, 1]) {
+      const e = new Group(), m = add(e, lid, eye); m.scale.x = s;
+      const a = s * .44; e.position.set(Math.sin(a) * .97, -.17, Math.cos(a) * 1.14); e.rotation.y = a * .95; head.add(e); eyes.push(e);
+    }
+
+    // Ear dials
+    for (const s of [-1, 1]) {
+      const d = new Group(); d.position.set(s * .93, -.02, -.16); d.rotation.y = s * Math.PI / 2; head.add(d);
+      add(d, new CylinderGeometry(.47, .52, .2, 48), white, [0, 0, .02], [Math.PI / 2]);
+      add(d, new TorusGeometry(.42, .075, 16, 48), shade, [0, 0, .13]);
+      add(d, new CylinderGeometry(.36, .36, .06, 40), black, [0, 0, .12], [Math.PI / 2]);
+      for (let i = 0; i < 9; i++) { const a = Math.PI * (.1 + i * .15); add(d, new RoundedBoxGeometry(.05, .13, .05, 1, .012), i < 5 ? green : blue, [Math.cos(a) * .24, Math.sin(a) * .24, .17], [0, 0, a - Math.PI / 2]); }
+    }
+
+    // Neck and collar
+    for (let i = 0; i < 3; i++) add(head, new TorusGeometry(.46 + i * .05, .09, 12, 40), black, [0, -1.02 - i * .13, -.22], [Math.PI / 2]);
+    const collar = add(head, new TorusGeometry(.6, .14, 16, 56), white, [0, -1.4, -.22], [Math.PI / 2 + .12]); collar.scale.set(1, 1.1, 1);
+
+    // Growth chart behind the ear, with its arrow
+    const chart = new Group(); chart.position.set(.98, -.72, -.62); head.add(chart);
+    add(chart, new RoundedBoxGeometry(.34, .12, 1.95, 3, .05), shade, [0, -.08, -.75]);
+    const heights = [.34, .56, .78, 1.08, 1.42], bars = heights.map((h, i) => { const b = add(chart, new RoundedBoxGeometry(.2, 1, .27, 2, .03), green); b.position.z = -.02 - i * .36; return b; });
+    const curve = new CatmullRomCurve3([[.12, .62, .3], [.12, .8, -.2], [.12, 1.12, -.75], [.12, 1.55, -1.25], [.12, 1.98, -1.62]].map((p) => new Vector3(...p)));
+    add(chart, new TubeGeometry(curve, 40, .055, 12), green); add(chart, new SphereGeometry(.1, 20, 14), green, [.12, .62, .3]);
+    const tip = add(chart, new ConeGeometry(.19, .4, 28), green, [.12, 2.1, -1.72]); tip.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), curve.getTangent(1));
+
+    head.position.set(-.15, .2, .55);
+    g.userData.tick = (time) => {
+      const blink = time % 4.2, open = blink < .16 ? Math.abs(blink - .08) / .08 : 1;
+      eyes.forEach((e) => { e.scale.y = Math.max(.08, open); });
+      bars.forEach((b, i) => { const h = heights[i] * (1 + .07 * Math.sin(time * 1.6 - i * .7)); b.scale.y = h; b.position.y = h / 2 - .02; });
+    };
     return g;
   }
   function padlock() {
@@ -219,7 +276,7 @@ function start() {
   }
 
   // ---------- one small scene per stage ----------
-  const build = { hero: [hero, 14.6, 0, 0], network: [network, 8.4, .2, -.5], conv: [convolution, 8.2, .5, .6], saddle: [saddle, 8.6, .55, .7], coins: [coins, 8.2, .42, -.5], lock: [padlock, 7, .16, -.5], steel: [steelFrame, 7.6, .3, -.55], heart: [heart, 7, .1, .35], pages: [pages, 7.4, .12, -.5] };
+  const build = { hero: [hero, 14.6, 0, 0], network: [network, 8.4, .2, -.5], conv: [convolution, 8.2, .5, .6], saddle: [saddle, 8.6, .55, .7], agent: [agent, 8.5, .1, -.98], lock: [padlock, 7, .16, -.5], steel: [steelFrame, 7.6, .3, -.55], heart: [heart, 7, .1, .35], pages: [pages, 7.4, .12, -.5] };
   const views = stages.map((el) => {
     const [make, distance, tilt, turn] = build[el.dataset.scene];
     const scene = new Scene(), camera = new PerspectiveCamera(32, 1, .1, 50), object = make(), pivot = new Group();
@@ -241,26 +298,38 @@ function start() {
   }
 
   // ---------- drawing ----------
-  let dirty = true, px = 0, py = 0, tx = 0, ty = 0, W = 0, H = 0, PAD = 0, before = 0, time = 2.4, scrolled = -1;
+  let dirty = true, px = 0, py = 0, tx = 0, ty = 0, W = 0, H = 0, PAD = 0, level = 0, before = 0, time = 2.4, scrolled = -1;
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; } }, { passive: true });
   function resize() {
     const w = document.documentElement.clientWidth, h = probe.offsetHeight || innerHeight;
     dirty = true;
     if (w === W && h === H) return;
     W = w; H = h; PAD = Math.round(H * .15); // drawn beyond both edges, so fast scrolling shows no gaps
-    renderer.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 1.75 : 2));
+    renderer.setPixelRatio(level ? 1 : Math.min(devicePixelRatio, W < 700 ? 1.75 : 2));
     renderer.setSize(W, H + 2 * PAD);
   }
   addEventListener("resize", resize);
   still.addEventListener("change", () => { dirty = true; });
   resize();
 
+  // Slow devices: first draw at a lower resolution, then stop the animation and redraw only on scroll or drag.
+  let frames = 0, spent = 0;
+  const paused = () => still.matches || level === 2;
+  function pace(ms) {
+    if (level === 2 || document.hidden || ms > 1000) return;
+    frames++; spent += ms;
+    if (frames < 45 && spent < 4000) return;
+    if (frames > 8 && spent / frames > 45) { level++; if (level === 1) { renderer.setPixelRatio(1); dirty = true; } }
+    frames = 0; spent = 0;
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
+    pace(now - before);
     const dt = Math.min((now - before) / 1000, .05); before = now;
-    if (still.matches && !dirty && scrolled === scrollY) return;
+    if (paused() && !dirty && scrolled === scrollY) return;
     dirty = false; scrolled = scrollY;
-    if (!still.matches) { time += dt; px += (tx - px) * .06; py += (ty - py) * .06; }
+    if (!paused()) { time += dt; px += (tx - px) * .06; py += (ty - py) * .06; }
     canvas.style.transform = `translateY(${scrollY - PAD}px)`; // scrolls with the page, so objects stay glued to the text
     renderer.setScissor(0, 0, W, H + 2 * PAD); renderer.setClearColor(0, 0); renderer.clear();
     for (const v of views) {
@@ -273,11 +342,11 @@ function start() {
           const { y, spin, phase } = o.userData;
           if (spin) o.position.y = y + Math.sin(time * .7 + phase) * .1;
           o.userData.tick?.(time);
-          if (!still.matches && spin) { o.rotation.y += spin * dt; o.rotation.x += spin * .35 * dt; }
+          if (!paused() && spin) { o.rotation.y += spin * dt; o.rotation.x += spin * .35 * dt; }
         }
       } else {
         v.object.userData.tick?.(time);
-        if (!still.matches && !v.held()) { v.spin += v.velocity; v.velocity *= .94; }
+        if (!paused() && !v.held()) { v.spin += v.velocity; v.velocity *= .94; }
         v.pivot.rotation.set(v.tilt + py * .25, v.turn + v.spin + Math.sin(time * .6) * .32 + px * .5, 0);
       }
       const y = H + PAD - r.bottom;

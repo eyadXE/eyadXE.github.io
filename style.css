@@ -54,6 +54,7 @@ body { position: relative; overflow-x: clip; }
 .container { position: relative; z-index: 2; }
 .no-3d .stage { display: none; }
 .feature .stage { width: 190px; height: 170px; margin: 0 0 10px -22px; cursor: grab; touch-action: pan-y; }
+.feature .stage[data-scene="agent"] { width: 250px; height: 212px; margin: 0 0 4px -34px; }
 .stage:active { cursor: grabbing; }
 .with-stage { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
 .with-stage .stage { flex: none; width: 260px; height: 210px; cursor: grab; touch-action: pan-y; }
@@ -319,7 +320,8 @@ mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
   /* Shapes sit beside the titles */
   .feature { padding: 36px 0; gap: 24px; }
   .feature-text { position: relative; }
-  .feature .stage { position: absolute; top: -26px; right: -8px; width: 112px; height: 104px; margin: 0; }
+  .feature .stage, .feature .stage[data-scene="agent"] { position: absolute; top: -26px; right: -8px; width: 112px; height: 104px; margin: 0; }
+  .feature .stage[data-scene="agent"] { top: -34px; right: -14px; width: 128px; height: 116px; }
   .feature h3, .feature-sub { padding-right: 108px; }
   .with-stage { gap: 8px; }
   .with-stage > :first-child { min-width: 0; flex: 1; }
