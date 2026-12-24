@@ -1,111 +1,77 @@
-const roles = [
-  "AI Engineer",
-  "LLM Agent Developer",
-  "Machine Learning Engineer",
-  "ML Researcher — IEEE Author",
-];
+// Theme: follows the system until the visitor chooses.
+const root = document.documentElement;
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+document.getElementById("themeToggle")?.addEventListener("click", () => {
+  root.dataset.theme = isDark() ? "light" : "dark";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch { /* private window */ }
+  document.querySelector("iframe.giscus-frame")?.contentWindow.postMessage(
+    { giscus: { setConfig: { theme: root.dataset.theme } } }, "https://giscus.app");
+});
 
-(function typeLoop() {
-  const el = document.getElementById("typed");
-  if (!el) return; // this element only exists on the homepage hero
-  let ri = 0, ci = 0, deleting = false;
-
-  function tick() {
-    const word = roles[ri];
-    el.textContent = word.slice(0, ci);
-
-    if (!deleting && ci < word.length) {
-      ci++;
-      setTimeout(tick, 70);
-    } else if (!deleting) {
-      deleting = true;
-      setTimeout(tick, 1700);
-    } else if (ci > 0) {
-      ci--;
-      setTimeout(tick, 35);
-    } else {
-      deleting = false;
-      ri = (ri + 1) % roles.length;
-      setTimeout(tick, 350);
-    }
-  }
-  tick();
-})();
-
-// Scroll reveal
-const io = new IntersectionObserver(
-  (entries) => entries.forEach((e) => {
-    if (e.isIntersecting) {
-      e.target.classList.add("visible");
-      io.unobserve(e.target);
-    }
-  }),
-  { threshold: 0.12 }
-);
-document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
-// Animated counters
-const counterIO = new IntersectionObserver(
-  (entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    counterIO.unobserve(e.target);
-    const target = parseFloat(e.target.dataset.count);
-    const decimals = target % 1 !== 0 ? 1 : 0;
-    const dur = 1400, start = performance.now();
-    (function step(now) {
-      const p = Math.min((now - start) / dur, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      e.target.textContent = (target * eased).toFixed(decimals);
-      if (p < 1) requestAnimationFrame(step);
-    })(start);
-  }),
-  { threshold: 0.5 }
-);
-document.querySelectorAll(".stat-num").forEach((el) => counterIO.observe(el));
-
-// Mobile nav
+// Mobile menu
 const toggle = document.getElementById("navToggle");
 const links = document.getElementById("navLinks");
 if (toggle && links) {
-  toggle.addEventListener("click", () => {
-    const open = links.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  const setOpen = (open) => { links.classList.toggle("open", open); toggle.setAttribute("aria-expanded", String(open)); };
+  toggle.addEventListener("click", () => setOpen(!links.classList.contains("open")));
+  links.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && links.classList.contains("open")) { setOpen(false); toggle.focus(); }
   });
-  links.querySelectorAll("a").forEach((a) =>
-    a.addEventListener("click", () => {
-      links.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-    })
-  );
 }
 
-// Scroll-spy: highlight the nav link for the section currently in view
-const navAnchors = document.querySelectorAll(".nav-links a[data-section]");
-if (navAnchors.length) {
-  const sections = Array.from(navAnchors)
-    .map((a) => document.getElementById(a.dataset.section))
-    .filter(Boolean);
-  const spyIO = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        navAnchors.forEach((a) => a.classList.remove("active"));
-        const active = document.querySelector(`.nav-links a[data-section="${entry.target.id}"]`);
-        if (active) active.classList.add("active");
-      });
-    },
-    { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
-  );
-  sections.forEach((s) => spyIO.observe(s));
+// Highlight the section in view
+const anchors = [...document.querySelectorAll(".nav-links a[data-section]")];
+if (anchors.length) {
+  const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const a = anchors.find((x) => x.dataset.section === e.target.id);
+    if (e.isIntersecting) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  anchors.forEach((a) => { const s = document.getElementById(a.dataset.section); if (s) spy.observe(s); });
 }
 
-// Back-to-top button
-const backToTop = document.getElementById("backToTop");
-if (backToTop) {
-  window.addEventListener("scroll", () => {
-    backToTop.classList.toggle("visible", window.scrollY > 480);
+// Project filter
+const filters = [...document.querySelectorAll("[data-filter]")];
+filters.forEach((button) => button.addEventListener("click", () => {
+  filters.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+  const area = button.dataset.filter;
+  document.querySelectorAll(".project").forEach((p) => {
+    p.hidden = area !== "all" && !p.dataset.area.split(" ").includes(area);
   });
-  backToTop.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  document.querySelectorAll("#cards, #rows").forEach((list) => { list.hidden = !list.querySelector(".project:not([hidden])"); });
+}));
+
+// The transfer checks from banking-assistant/tools.py (transfer_money), for account A-1.
+const guard = document.getElementById("guard");
+if (guard) {
+  const LIMIT = 100, START = 420.5;
+  let balance = START, sent = 0;
+  const $ = (id) => document.getElementById(id);
+  const usd = (n) => (n < 0 ? "−$" : "$") + Math.abs(n).toFixed(2);
+
+  function transfer(amount) {
+    if (amount <= 0) return ["Rejected.", "The amount must be positive."];
+    if (amount > LIMIT) return ["Escalated to a human.", `${usd(amount)} is over the ${usd(LIMIT)} daily limit.`];
+    if (sent + amount > LIMIT) return ["Escalated to a human.", `With ${usd(sent)} already sent today, ${usd(amount)} more would pass the ${usd(LIMIT)} daily limit.`];
+    if (amount > balance) return ["Rejected.", `Only ${usd(balance)} is available.`];
+    balance -= amount; sent += amount;
+    return ["Transfer made.", `The new balance is ${usd(balance)}.`, true];
+  }
+  function show(call, [title, reason, ok]) {
+    $("guardCall").textContent = call;
+    const strong = document.createElement("strong");
+    strong.textContent = title;
+    $("guardResult").replaceChildren(strong, " " + reason);
+    $("guardResult").className = "guard-result " + (ok ? "done" : "refused");
+    $("guardBalance").textContent = usd(balance);
+    $("guardSent").textContent = usd(sent);
+  }
+  guard.querySelectorAll("[data-amount]").forEach((b) => b.addEventListener("click", () => {
+    const amount = Number(b.dataset.amount);
+    show(`transfer_money("A-1", "${b.dataset.to}", ${amount.toFixed(2)})`, transfer(amount));
+  }));
+  $("guardReset").addEventListener("click", () => {
+    balance = START; sent = 0;
+    show("bank.reset()", ["Account reset.", "Pick a request to try.", true]);
   });
 }

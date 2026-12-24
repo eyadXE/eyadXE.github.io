@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Blog — Eyad Magdy Kamal</title>
 <meta name="description" content="Hands-on, geometric deep dives into AI/ML — calibration, LLM agents, RAG, and the intuition behind the math, written by Eyad Magdy Kamal." />
-<meta name="theme-color" content="#0a0e1a" />
 <link rel="canonical" href="https://eyadxe.github.io/blog.html" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Blog — Eyad Magdy Kamal" />
@@ -16,42 +15,38 @@
 <meta name="twitter:description" content="Hands-on, geometric deep dives into AI/ML, written by Eyad Magdy Kamal." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 </head>
 <body>
 
 <a href="#main" class="skip-link">Skip to content</a>
 
-<div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-1" aria-hidden="true"></div>
-<div class="bg-glow bg-glow-2" aria-hidden="true"></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="Main">
   <div class="nav-inner">
-    <a href="index.html#top" class="logo">EM<span>.</span></a>
-    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    <a href="index.html#top" class="logo">Eyad Magdy</a>
     <ul class="nav-links" id="navLinks">
-      <li><a href="index.html#about">About</a></li>
-      <li><a href="index.html#experience">Experience</a></li>
       <li><a href="index.html#projects">Projects</a></li>
       <li><a href="index.html#research">Research</a></li>
-      <li><a href="blog.html" class="active" aria-current="page">Blog</a></li>
+      <li><a href="index.html#experience">Experience</a></li>
       <li><a href="index.html#skills">Skills</a></li>
-      <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+      <li><a href="blog.html" aria-current="page">Blog</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
     </ul>
+    <div class="nav-tools">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
   </div>
 </nav>
 
-<header class="hero blog-hero" id="top">
-  <div class="container hero-inner">
-    <p class="hero-kicker reveal">Writing</p>
-    <h1 class="reveal">The <span class="gradient-text">Blog</span></h1>
-    <p class="hero-sub reveal">
-      Hands-on, geometric write-ups on AI/ML — the intuition behind the math, built from real experiments
-      rather than theory alone. Long-form, honest about what didn't work, and always backed by real numbers.
-    </p>
+<header class="blog-hero" id="top">
+  <div class="container">
+    <h1>Blog</h1>
+    <p class="lead">Long write-ups on AI and machine learning, built from experiments I ran, including what didn't work.</p>
   </div>
 </header>
 
@@ -60,7 +55,7 @@
   <div class="container">
     <div class="blog-grid">
 
-      <a class="card blog-card reveal" href="posts/what-accuracy-doesnt-tell-you.html">
+      <a class="card blog-card" href="posts/what-accuracy-doesnt-tell-you.html">
         <img class="blog-card-thumb" src="assets/blog/what-accuracy-doesnt-tell-you/cover_1600x840.png" alt="" loading="lazy" />
         <div class="blog-card-meta">
           <span class="pub-tag">Sep 25, 2026</span>
@@ -81,7 +76,7 @@
 
     </div>
 
-    <p class="blog-empty-note reveal">
+    <p class="blog-empty-note">
       More posts landing soon. Want a heads-up? Connect on
       <a href="https://www.linkedin.com/in/eyad-magdy/" target="_blank" rel="noopener">LinkedIn</a>.
     </p>
@@ -89,11 +84,8 @@
 </section>
 </main>
 
-<footer class="footer">
-  <p>© 2026 Eyad Magdy Kamal · Built with plain HTML/CSS/JS · <a href="https://github.com/eyadXE/eyadXE.github.io" target="_blank" rel="noopener">Source</a></p>
-</footer>
+<footer class="footer"><div class="container"><p>© 2026 Eyad Magdy Kamal</p><p><a href="https://github.com/eyadXE/eyadXE.github.io" target="_blank" rel="noopener">Site source</a></p></div></footer>
 
-<button id="backToTop" class="back-to-top" aria-label="Back to top">↑</button>
 
 <script src="script.js"></script>
 </body>
