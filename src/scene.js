@@ -22,8 +22,11 @@ function start() {
   const canvas = renderer.domElement;
   canvas.className = "scene";
   canvas.setAttribute("aria-hidden", "true");
-  document.body.prepend(canvas);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // The clip keeps the canvas from ever making the page taller. The probe measures the screen with the
+  // phone's address bar hidden, so the canvas isn't rebuilt each time the bar slides in or out.
+  const clip = document.createElement("div"), probe = document.createElement("div");
+  clip.className = "scene-clip"; probe.className = "scene-probe";
+  clip.append(canvas); document.body.prepend(clip, probe);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.setScissorTest(true);
@@ -238,11 +241,15 @@ function start() {
   }
 
   // ---------- drawing ----------
-  let dirty = true, px = 0, py = 0, tx = 0, ty = 0, W = 0, H = 0, before = 0, time = 2.4, scrolled = -1;
+  let dirty = true, px = 0, py = 0, tx = 0, ty = 0, W = 0, H = 0, PAD = 0, before = 0, time = 2.4, scrolled = -1;
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; } }, { passive: true });
   function resize() {
-    W = document.documentElement.clientWidth; H = innerHeight;
-    renderer.setSize(W, H); dirty = true;
+    const w = document.documentElement.clientWidth, h = probe.offsetHeight || innerHeight;
+    dirty = true;
+    if (w === W && h === H) return;
+    W = w; H = h; PAD = Math.round(H * .15); // drawn beyond both edges, so fast scrolling shows no gaps
+    renderer.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 1.75 : 2));
+    renderer.setSize(W, H + 2 * PAD);
   }
   addEventListener("resize", resize);
   still.addEventListener("change", () => { dirty = true; });
@@ -254,11 +261,11 @@ function start() {
     if (still.matches && !dirty && scrolled === scrollY) return;
     dirty = false; scrolled = scrollY;
     if (!still.matches) { time += dt; px += (tx - px) * .06; py += (ty - py) * .06; }
-    canvas.style.transform = `translateY(${scrollY}px)`; // scrolls with the page, so objects stay glued to the text
-    renderer.setScissor(0, 0, W, H); renderer.setClearColor(0, 0); renderer.clear();
+    canvas.style.transform = `translateY(${scrollY - PAD}px)`; // scrolls with the page, so objects stay glued to the text
+    renderer.setScissor(0, 0, W, H + 2 * PAD); renderer.setClearColor(0, 0); renderer.clear();
     for (const v of views) {
       const r = v.el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > H || !r.width) continue;
+      if (r.bottom < -PAD || r.top > H + PAD || !r.width) continue;
       v.camera.aspect = r.width / r.height; v.camera.updateProjectionMatrix();
       if (v.isHero) {
         v.pivot.rotation.set(py * .3, px * .45, 0);
@@ -273,7 +280,7 @@ function start() {
         if (!still.matches && !v.held()) { v.spin += v.velocity; v.velocity *= .94; }
         v.pivot.rotation.set(v.tilt + py * .25, v.turn + v.spin + Math.sin(time * .6) * .32 + px * .5, 0);
       }
-      const y = H - r.bottom;
+      const y = H + PAD - r.bottom;
       renderer.setViewport(r.left, y, r.width, r.height);
       renderer.setScissor(r.left, y, r.width, r.height);
       renderer.render(v.scene, v.camera);

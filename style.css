@@ -20,7 +20,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adju
 body { background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.65 var(--body); }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); text-underline-offset: 3px; }
-button { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 h1, h2, h3, h4 { font-family: var(--display); line-height: 1.15; text-wrap: balance; letter-spacing: -.01em; }
 h2 { font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 700; }
@@ -36,7 +36,7 @@ h2 { font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 700; }
 /* ---------- nav ---------- */
 .nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); }
 .nav-inner { max-width: 1160px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 28px; }
-.logo { font: 700 1.2rem var(--display); color: var(--ink); text-decoration: none; margin-right: auto; }
+.logo { padding: 10px 0; font: 700 1.2rem var(--display); color: var(--ink); text-decoration: none; margin-right: auto; }
 .nav-links { display: flex; gap: 26px; list-style: none; }
 .nav-links a { color: var(--muted); text-decoration: none; font-size: .97rem; font-weight: 500; padding: 8px 0; border-bottom: 2px solid transparent; }
 .nav-links a:hover { color: var(--ink); }
@@ -48,7 +48,9 @@ h2 { font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 700; }
 
 /* ---------- 3D: the canvas sits above section backgrounds and below all content ---------- */
 body { position: relative; overflow-x: clip; }
-.scene { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+.scene-clip { position: absolute; inset: 0; z-index: 1; overflow: clip; pointer-events: none; }
+.scene { position: absolute; top: 0; left: 0; }
+.scene-probe { position: absolute; top: 0; width: 0; height: 100vh; height: 100lvh; visibility: hidden; pointer-events: none; }
 .container { position: relative; z-index: 2; }
 .no-3d .stage { display: none; }
 .feature .stage { width: 190px; height: 170px; margin: 0 0 10px -22px; cursor: grab; touch-action: pan-y; }
@@ -299,11 +301,59 @@ mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
   .nav-links a { display: block; padding: 12px 0; }
 }
 @media (max-width: 640px) {
-  .with-stage { flex-direction: column; align-items: flex-start; gap: 0; }
-  .with-stage .stage { width: 220px; height: 170px; margin-left: -16px; }
-  .section { padding: 60px 0; }
-  .papers > li, .jobs > li, .rows li { grid-template-columns: 1fr; }
-  .feature { padding: 44px 0; }
-  .pair { padding-bottom: 0; }
-  .pair .inset { position: static; width: 100%; margin-top: 14px; box-shadow: none; }
+  .container, .nav-inner { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+  .section { padding: 48px 0; }
+  .lead { font-size: 1.1rem; }
+  .nav-links { padding-left: 20px; padding-right: 20px; }
+
+  /* Photo first, then the name */
+  .hero { padding: 48px 0 28px; }
+  .hero-grid { gap: 0; }
+  .portrait { order: -1; width: 184px; margin: 0 auto 100px; }
+  .hero .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+  .hero .btn { justify-content: center; padding: 0 10px; }
+  .now { margin-top: 32px; gap: 0; padding-top: 0; }
+  .now > div { display: grid; grid-template-columns: 6.4rem 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .now dd { margin: 0; }
+
+  /* Shapes sit beside the titles */
+  .feature { padding: 36px 0; gap: 24px; }
+  .feature-text { position: relative; }
+  .feature .stage { position: absolute; top: -26px; right: -8px; width: 112px; height: 104px; margin: 0; }
+  .feature h3, .feature-sub { padding-right: 108px; }
+  .with-stage { gap: 8px; }
+  .with-stage > :first-child { min-width: 0; flex: 1; }
+  .with-stage .stage { width: 124px; height: 112px; margin-right: -8px; }
+  .contact .with-stage .stage { align-self: flex-start; margin-top: -26px; }
+  .contact .with-stage { position: relative; }
+  .contact .actions { width: max-content; max-width: calc(100vw - 40px); }
+  .pair { padding-bottom: 34px; }
+  .pair .inset { right: -4px; width: 38%; box-shadow: 0 0 0 4px var(--bg); }
+
+  /* Filters and cards swipe sideways, with the next card showing at the edge */
+  .more-head { padding: 40px 0 16px; gap: 14px; }
+  .filters, .cards { margin: 0 -20px; padding: 2px 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .filters::-webkit-scrollbar, .cards::-webkit-scrollbar { display: none; }
+  .filters { flex-wrap: nowrap; width: 100vw; }
+  .filters button { flex: none; min-height: 44px; }
+  .cards { display: flex; gap: 14px; scroll-snap-type: x mandatory; scroll-padding-left: 20px; }
+  .cards .card { flex: 0 0 80%; scroll-snap-align: start; }
+  .cards .card > div { padding: 16px 18px 18px; }
+
+  .rows { margin-top: 24px; }
+  .rows li { grid-template-columns: 1fr; gap: 0; padding: 8px 0 14px; }
+  .rows a { padding: 8px 0; }
+  .papers, .jobs { margin-top: 24px; }
+  .papers > li, .jobs > li { grid-template-columns: 1fr; padding: 22px 0; }
+  .skills, .about { margin-top: 24px; gap: 22px; }
+  .edu { margin-top: 32px; padding-top: 28px; gap: 28px; }
+  .guard-head { padding: 20px 18px 4px; } .guard-options { padding: 14px 18px 18px; } .guard-out { padding: 16px 18px; }
+  .article-header { padding-top: 40px; }
+}
+@media (max-width: 340px) { .feature .stage, .with-stage .stage { display: none; } .feature h3, .feature-sub { padding-right: 0; } }
+/* Phones held sideways */
+@media (max-height: 480px) and (max-width: 940px) and (orientation: landscape) {
+  .hero-grid { grid-template-columns: 1.4fr 1fr; gap: 72px; }
+  .hero { padding: 40px 0 28px; } .hero h1 { font-size: 2.2rem; } .hero .lead { font-size: 1.05rem; } .hero .actions { margin-top: 16px; }
+  .portrait { width: 160px; margin: 0 0 60px; order: 0; }
 }
